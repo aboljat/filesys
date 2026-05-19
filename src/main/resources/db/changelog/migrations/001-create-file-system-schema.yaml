@@ -1,0 +1,168 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-folders-table
+      author: andre
+      changes:
+        - createTable:
+            tableName: folders
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: parent_id
+                  type: BIGINT
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: folders
+            baseColumnNames: parent_id
+            referencedTableName: folders
+            referencedColumnNames: id
+            constraintName: fk_folders_parent
+            onDelete: CASCADE
+
+  - changeSet:
+      id: 002-create-files-table
+      author: andre
+      changes:
+        - createTable:
+            tableName: files
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: folder_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: files
+            baseColumnNames: folder_id
+            referencedTableName: folders
+            referencedColumnNames: id
+            constraintName: fk_files_folder
+            onDelete: CASCADE
+
+  - changeSet:
+      id: 003-create-indexes-and-constraints
+      author: andre
+      changes:
+        - addUniqueConstraint:
+            tableName: folders
+            columnNames: parent_id, name
+            constraintName: uq_folders_parent_name
+
+        - addUniqueConstraint:
+            tableName: files
+            columnNames: folder_id, name
+            constraintName: uq_files_folder_name
+
+        - createIndex:
+            tableName: folders
+            indexName: idx_folders_parent_id
+            columns:
+              - column:
+                  name: parent_id
+
+        - createIndex:
+            tableName: folders
+            indexName: idx_folders_parent_name
+            columns:
+              - column:
+                  name: parent_id
+              - column:
+                  name: name
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_folder_id
+            columns:
+              - column:
+                  name: folder_id
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_name
+            columns:
+              - column:
+                  name: name
+
+        - createIndex:
+            tableName: files
+            indexName: idx_files_folder_name
+            columns:
+              - column:
+                  name: folder_id
+              - column:
+                  name: name
+
+  - changeSet:
+      id: 004-insert-root-folder
+      author: andre
+      changes:
+        - insert:
+            tableName: folders
+            columns:
+              - column:
+                  name: id
+                  valueNumeric: 1
+              - column:
+                  name: name
+                  value: root
+              - column:
+                  name: parent_id
+                  value: null
+
+        - sql:
+            dbms: postgresql
+            sql: SELECT setval('folders_id_seq', 1, true);
