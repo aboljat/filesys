@@ -1,6 +1,6 @@
 FROM gradle:8.11.1-jdk21 AS build
 
-WORKDIR /filesys
+WORKDIR /filesys/backend
 
 COPY build.gradle settings.gradle ./
 COPY gradle ./gradle
@@ -15,7 +15,7 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /filesys
 
-COPY --from=build /filesys/build/libs/*.jar app.jar
+COPY --from=build /filesys/backend/build/libs/*.jar app.jar
 
 EXPOSE 8080
 
