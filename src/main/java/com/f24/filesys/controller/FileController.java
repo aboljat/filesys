@@ -57,7 +57,7 @@ public class FileController {
   @Operation(summary = "Get top 10 files by prefix")
   @GetMapping("/prefix-search")
   public List<SearchResultResponse> suggestByPrefix(
-      @RequestParam String prefix,
+      @RequestParam @NotBlank String prefix,
       @RequestParam(required = false) Long folderId
   ) {
     return fileService.searchByPrefix(prefix, folderId);
