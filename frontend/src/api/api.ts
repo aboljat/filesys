@@ -52,7 +52,7 @@ export const searchFiles = (name: string, folderId?: number): Promise<SearchResu
   return request(`/files/search?${params}`)
 }
 
-export const suggestFiles = (prefix: string, folderId?: number): Promise<SearchResult[]> => {
+export const prefixSearchFiles = (prefix: string, folderId?: number): Promise<SearchResult[]> => {
   const params = new URLSearchParams({ prefix })
   if (folderId) params.append('folderId', String(folderId))
   return request(`/files/prefix-search?${params}`)
