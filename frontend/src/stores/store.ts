@@ -9,7 +9,7 @@ export const useStore = defineStore('filesys', () => {
   const currentFolderContents = ref<FolderContents | null>(null)
   const breadcrumbs = ref<{ id: number; name: string }[]>([])
   const searchResults = ref<SearchResult[]>([])
-  const suggestions = ref<SearchResult[]>([])
+  const autocomplete = ref<SearchResult[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -72,13 +72,13 @@ export const useStore = defineStore('filesys', () => {
     searchResults.value = await api.searchFiles(name)
   }
 
-  async function suggest(prefix: string) {
-    suggestions.value = await api.suggestFiles(prefix)
+  async function fetchAutocomplete(prefix: string) {
+    autocomplete.value = await api.prefixSearchFiles(prefix)
   }
 
   function clearSearch() {
     searchResults.value = []
-    suggestions.value = []
+    autocomplete.value = []
   }
 
   return {
@@ -86,7 +86,6 @@ export const useStore = defineStore('filesys', () => {
     currentFolderContents,
     breadcrumbs,
     searchResults,
-    suggestions,
     loading,
     error,
     loadContents,
@@ -98,7 +97,8 @@ export const useStore = defineStore('filesys', () => {
     createFile,
     deleteFile,
     search,
-    suggest,
+    autocomplete,
+    fetchAutocomplete,
     clearSearch
   }
 })
